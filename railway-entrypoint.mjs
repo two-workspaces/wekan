@@ -13,7 +13,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
 import { spawn } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 
 const WEKAN_UID = 999
@@ -70,21 +69,6 @@ async function connectMongo() {
   }
 }
 
-function ddpCall(port, method, params) {
-  return new Promise((resolve) => {
-    const ws = new WebSocket(`ws://127.0.0.1:${port}/websocket`)
-    const timer = setTimeout(() => { try { ws.close() } catch {} ; resolve({ error: 'timed out' }) }, 60000)
-    ws.onopen = () => ws.send(JSON.stringify({ msg: 'connect', version: '1', support: ['1'] }))
-    ws.onerror = (e) => { clearTimeout(timer); resolve({ error: String(e.message || 'websocket error') }) }
-    ws.onmessage = (ev) => {
-      const m = JSON.parse(ev.data)
-      if (m.msg === 'ping') ws.send(JSON.stringify({ msg: 'pong', id: m.id }))
-      if (m.msg === 'connected') ws.send(JSON.stringify({ msg: 'method', method, id: '1', params }))
-      if (m.msg === 'result' && m.id === '1') { clearTimeout(timer); ws.close(); resolve(m) }
-    }
-  })
-}
-
 async function createAdmin(db, cmd) {
   const username = String(env.ADMIN_USERNAME || '').trim()
   const email = String(env.ADMIN_EMAIL || '').trim().toLowerCase()
@@ -116,12 +100,21 @@ async function createAdmin(db, cmd) {
   }
   if (!up) { await stop(); fail('WeKan did not start for its first-boot setup; the deploy logs show why.') }
 
-  const result = await ddpCall(port, 'createUser', [{
-    username,
-    email,
-    password: { digest: createHash('sha256').update(password).digest('hex'), algorithm: 'sha-256' },
-    profile: { fullname: String(env.ADMIN_FULLNAME || username).trim() || username },
-  }])
+  // WeKan's own registration endpoint (createUserAsync, so WeKan's onCreateUser hook makes
+  // the first account admin). The DDP createUser method logs the new user in afterwards,
+  // and WeKan's login lockout refuses that login with "User not found".
+  let result
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/users/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ username, email, password }),
+    })
+    const text = await r.text()
+    result = r.ok ? {} : { error: `HTTP ${r.status} ${text.slice(0, 300)}` }
+  } catch (e) {
+    result = { error: String(e.message || e) }
+  }
   // WeKan inserts its settings document on start; wait for it before stopping.
   for (let i = 0; i < 60 && !(await db.collection('settings').findOne({})); i++) await sleep(1000)
   await stop()
@@ -131,6 +124,8 @@ async function createAdmin(db, cmd) {
   }
   const admin = await db.collection('users').findOne({ username })
   if (!admin?.isAdmin) fail('The administrator was created but is not marked admin; the deploy logs show why.')
+  const fullname = String(env.ADMIN_FULLNAME || '').trim()
+  await db.collection('users').updateOne({ _id: admin._id }, { $set: { 'profile.fullname': fullname || username } })
   log(`first boot: created administrator ${username} (${email}); sign in at ${env.ROOT_URL} with ADMIN_USERNAME and ADMIN_PASSWORD`)
 }
 
