@@ -46,7 +46,7 @@ Before deploying, set `ADMIN_EMAIL` to your email (and `ADMIN_USERNAME` if you w
 - **Registration closed for real:** WeKan's "disable self-registration" setting is set on the server from `ALLOW_SIGNUP` on every boot, so account creation without an invitation code is refused both in the browser and over WeKan's API.
 - **Never crash-looping on a variable:** if `ADMIN_EMAIL` isn't an email address, `ADMIN_PASSWORD` is shorter than 12 characters, `ROOT_URL` doesn't start with https://, or MongoDB can't be reached, the service shows a page saying what to fix instead of restarting over and over, and the deploy logs say the same.
 - **Image:** upstream's official `ghcr.io/wekan/wekan:v13.50`, pinned, plus a small Node entrypoint (the image has no shell) that also makes the volume writable for WeKan's own user.
-- **Memory:** see the numbers in the template source; WeKan with a few boards uses a few hundred MB and MongoDB about 250 MB (its cache is capped at 256 MB).
+- **Memory:** in testing with six boards and 300 cards, WeKan used about 0.2 GB under a 0.5 GB limit (it sizes its heap to the limit, so it takes up to about 0.45 GB when given 1 GB) and MongoDB about 0.3 GB (its cache is capped at 256 MB), so both fit the smallest plans; the first boot ran under a 0.5 GB limit on each.
 
 ## Why Deploy WeKan on Railway?
 
