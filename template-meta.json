@@ -1,0 +1,7 @@
+{
+  "name": "WeKan",
+  "short_name": "WeKan Server",
+  "description": "WeKan open-source kanban boards, a Trello alternative, with MongoDB",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/wekan/main/icon.png"
+}

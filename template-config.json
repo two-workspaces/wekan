@@ -1,0 +1,128 @@
+{
+ "services": {
+  "2e2d6577-1c28-453e-baf2-060bdb8ffa6a": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/wekan/main/icon.png",
+   "name": "WeKan",
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/healthz",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/wekan",
+    "rootDirectory": null
+   },
+   "variables": {
+    "PORT": {
+     "defaultValue": "8080",
+     "description": "Port WeKan listens on; the Railway domain points here. Leave it at 8080.",
+     "isOptional": false
+    },
+    "ROOT_URL": {
+     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Address people open WeKan at, used in links and emails. Set it to your custom domain when you add one.",
+     "isOptional": false
+    },
+    "ADMIN_USERNAME": {
+     "defaultValue": "admin",
+     "description": "Username of the administrator, created on the first boot. You sign in with it.",
+     "isOptional": false
+    },
+    "ADMIN_EMAIL": {
+     "defaultValue": "admin@example.com",
+     "description": "Email of the administrator, set on the first boot. Change it to yours before deploying.",
+     "isOptional": false
+    },
+    "ADMIN_PASSWORD": {
+     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Password of the administrator, set on the first boot (at least 12 characters). Generated; read it here to sign in, then change it in your profile.",
+     "isOptional": false
+    },
+    "ALLOW_SIGNUP": {
+     "defaultValue": "false",
+     "description": "true lets anyone with the address register. Leave it false and invite people from the Admin Panel (people) or add them there.",
+     "isOptional": false
+    },
+    "MONGO_URL": {
+     "defaultValue": "mongodb://${{MongoDB.MONGO_INITDB_ROOT_USERNAME}}:${{MongoDB.MONGO_INITDB_ROOT_PASSWORD}}@${{MongoDB.RAILWAY_PRIVATE_DOMAIN}}:27017/wekan?authSource=admin",
+     "description": "MongoDB over the private network; leave as is.",
+     "isOptional": false
+    },
+    "MAIL_URL": {
+     "defaultValue": "",
+     "description": "Optional: SMTP server for invitations, password resets and notifications, for example smtps://user:password@smtp.example.com:465. Railway allows outbound SMTP on the Pro plan only.",
+     "isOptional": true
+    },
+    "MAIL_FROM": {
+     "defaultValue": "",
+     "description": "Optional: sender of WeKan's emails, for example WeKan <wekan@example.com>.",
+     "isOptional": true
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "The first boot creates the administrator before WeKan opens its port; this gives it time.",
+     "isOptional": false
+    },
+    "RAILWAY_RUN_UID": {
+     "defaultValue": "0",
+     "description": "The wrapper starts as root to make the volume writable, then runs WeKan as its own user. Leave it at 0.",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8080": {
+      "port": 8080
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "d7b55bea-53c8-4117-9520-0a9483d9c96c": {
+     "mountPath": "/data"
+    }
+   }
+  },
+  "56f7ee76-d278-4c8a-a0d0-442633ee282d": {
+   "icon": "https://devicons.railway.app/i/mongodb.svg",
+   "name": "MongoDB",
+   "build": {},
+   "deploy": {
+    "startCommand": "docker-entrypoint.sh mongod --bind_ip_all --ipv6 --wiredTigerCacheSizeGB 0.25",
+    "healthcheckPath": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "image": "mongo:8.0.38"
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "variables": {
+    "MONGO_INITDB_ROOT_USERNAME": {
+     "defaultValue": "wekan",
+     "description": "MongoDB root user, created on first boot",
+     "isOptional": false
+    },
+    "MONGO_INITDB_ROOT_PASSWORD": {
+     "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Generated MongoDB root password, set on first boot",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "60",
+     "description": "Time for MongoDB to shut down cleanly on redeploy",
+     "isOptional": false
+    }
+   },
+   "volumeMounts": {
+    "c21f4000-9b6b-4be0-8cef-7643d5e584e5": {
+     "mountPath": "/data/db"
+    }
+   }
+  }
+ }
+}
