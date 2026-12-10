@@ -4,5 +4,6 @@
   "description": "WeKan open-source kanban boards, a Trello alternative, with MongoDB",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/wekan/main/icon.png",
-  "id": "8fb48d70-d5f6-46bd-8a83-30f3c7604ae2"
+  "id": "8fb48d70-d5f6-46bd-8a83-30f3c7604ae2",
+  "published": true
 }
