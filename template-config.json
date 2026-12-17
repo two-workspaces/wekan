@@ -95,7 +95,7 @@
     "restartPolicyMaxRetries": 10
    },
    "source": {
-    "image": "mongo:8.0.38"
+    "image": "mongo:8.0.40"
    },
    "networking": {
     "serviceDomains": {},
