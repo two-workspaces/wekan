@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/wekan-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=wekan)
 
-[WeKan](https://github.com/wekan/wekan) is an open-source kanban board, a self-hosted alternative to Trello. You organise work in boards with swimlanes, lists and cards, and give cards members, labels, due dates, checklists, attachments, comments and time spent; boards can be private, shared with a team or public, and you can import from Trello, CSV or another WeKan. This template runs WeKan 13.50 on Railway with MongoDB, with your administrator ready on the first boot and registration closed.
+[WeKan](https://github.com/wekan/wekan) is an open-source kanban board, a self-hosted alternative to Trello. You organise work in boards with swimlanes, lists and cards, and give cards members, labels, due dates, checklists, attachments, comments and time spent; boards can be private, shared with a team or public, and you can import from Trello, CSV or another WeKan. This template runs WeKan 14.18 on Railway with MongoDB, with your administrator ready on the first boot and registration closed.
 
 This is a community template, not made or supported by the WeKan authors.
 
@@ -45,7 +45,7 @@ Before deploying, set `ADMIN_EMAIL` to your email (and `ADMIN_USERNAME` if you w
 - **Secrets:** the administrator password and the MongoDB root password are generated per deploy.
 - **Registration closed for real:** WeKan's "disable self-registration" setting is set on the server from `ALLOW_SIGNUP` on every boot, so account creation without an invitation code is refused both in the browser and over WeKan's API.
 - **Never crash-looping on a variable:** if `ADMIN_EMAIL` isn't an email address, `ADMIN_PASSWORD` is shorter than 12 characters, `ROOT_URL` doesn't start with https://, or MongoDB can't be reached, the service shows a page saying what to fix instead of restarting over and over, and the deploy logs say the same.
-- **Image:** upstream's official `ghcr.io/wekan/wekan:v13.50`, pinned, plus a small Node entrypoint (the image has no shell) that also makes the volume writable for WeKan's own user.
+- **Image:** upstream's official `ghcr.io/wekan/wekan:v14.18`, pinned, plus a small Node entrypoint (the image has no shell) that also makes the volume writable for WeKan's own user.
 - **Memory:** in testing with six boards and 300 cards, WeKan used about 0.2 GB under a 0.5 GB limit (it sizes its heap to the limit, so it takes up to about 0.45 GB when given 1 GB) and MongoDB about 0.3 GB (its cache is capped at 256 MB), so both fit the smallest plans; the first boot ran under a 0.5 GB limit on each.
 
 ## Why Deploy WeKan on Railway?

@@ -4,7 +4,7 @@
 # only (so no stranger can register first and become admin), keeps self-registration closed
 # unless ALLOW_SIGNUP=true, and shows a notice page instead of a crash loop when a variable is
 # wrong. Boards and cards are in MongoDB; attachments and avatars are on the volume at /data.
-FROM ghcr.io/wekan/wekan:v13.50
+FROM ghcr.io/wekan/wekan:v14.18
 
 USER root
 COPY railway-entrypoint.mjs /railway/railway-entrypoint.mjs
